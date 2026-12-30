@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>青楼模拟器 · 栖凤楼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --ink:#3a2418;--ink2:#7a5c48;--cream:#f7ecd9;--paper:#fffaf0;--card:#fffdf7;
+ --brown:#2e1a12;--brown2:#4a2c1c;--gold:#b98a3e;--gold2:#d9b26a;--red:#8c2f2f;--red2:#a63d3d;
+ --line:#e3cfa8;--green:#5c7a4e;--shadow:0 10px 28px rgba(74,44,28,.16);
+}
+html,body{margin:0;padding:0}
+body{
+ font-family:"Noto Serif SC","Songti SC",serif;color:var(--ink);
+ background:
+  radial-gradient(900px 500px at 50% -10%,#f3ddba 0%,transparent 60%),
+  linear-gradient(180deg,#f4e5cb,#efe0c6 40%,#e9d7b8);
+ min-height:100vh;
+ padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+@media(min-width:900px){.wrap{max-width:880px}}
+
+/* header */
+header.top{
+ background:linear-gradient(180deg,#241209,#3a2013);
+ color:#f3e2c2;border-bottom:3px double var(--gold);
+ position:sticky;top:0;z-index:30;
+}
+.top-in{max-width:880px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:"Ma Shan Zheng",serif;font-size:26px;letter-spacing:2px;color:#f0d9a8;line-height:1}
+.brand small{display:block;font-family:"Noto Serif SC",serif;font-size:11px;letter-spacing:4px;color:#c8a878;margin-top:3px}
+.top-stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,244,214,.1);border:1px solid rgba(217,178,106,.55);border-radius:999px;padding:5px 12px;font-size:13px;color:#f6e7c8;white-space:nowrap}
+.pill b{color:#ffd98a;font-size:15px}
+
+/* screens */
+.screen{display:none;padding-top:16px}
+.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+/* start */
+.hero{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(180deg,#3a2013,#5a3420);color:#f7ecd9;padding:26px 22px 22px;text-align:center}
+.hero::before,.hero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.5),transparent 70%);top:-40px}
+.hero::before{left:-30px}.hero::after{right:-30px}
+.lanterns{font-size:22px;letter-spacing:14px;color:#ffcf87}
+.hero h1{font-family:"Ma Shan Zheng",serif;font-weight:400;font-size:52px;margin:8px 0 2px;letter-spacing:6px;color:#f6e3ba}
+.hero .sub{letter-spacing:6px;font-size:13px;color:#dcbc86}
+.hero p{max-width:420px;margin:14px auto 0;line-height:1.9;font-size:14.5px;color:#efdcba}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.card h2{margin:0 0 4px;font-size:19px;letter-spacing:2px;color:var(--brown2)}
+.card .hint{font-size:13px;color:var(--ink2);line-height:1.7}
+label.fl{display:block;font-size:13px;letter-spacing:2px;color:var(--ink2);margin:14px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:16px;color:var(--ink);min-height:48px}
+input[type=text]:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
+.origins{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+@media(min-width:640px){.origins{grid-template-columns:repeat(3,1fr)}}
+.origin{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink)}
+.origin b{display:block;font-size:16px;margin-bottom:4px}
+.origin span{font-size:12.5px;line-height:1.65;color:var(--ink2);display:block}
+.origin.sel{border-color:var(--red);background:#fdf1e3;box-shadow:0 0 0 2px rgba(140,47,47,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 26px;font-size:16px;letter-spacing:2px;font-weight:700;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97)}
+.btn-red{background:linear-gradient(180deg,var(--red2),var(--red));color:#ffeeda;box-shadow:0 8px 18px rgba(140,47,47,.35)}
+.btn-gold{background:linear-gradient(180deg,#e3c07c,#b98a3e);color:#3a2410;box-shadow:0 8px 18px rgba(185,138,62,.35)}
+.btn-ghost{background:transparent;border:1.5px solid var(--gold);color:var(--brown2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-block{width:100%;margin-top:16px;padding:15px}
+.start-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.start-actions .btn{flex:1}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(6,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;text-align:center}
+.stat .ic{font-size:17px}
+.stat .nm{font-size:12px;letter-spacing:2px;color:var(--ink2)}
+.stat .vl{font-size:19px;font-weight:900;color:var(--brown2);line-height:1.25}
+.stat .bar{height:5px;background:#eee0c4;border-radius:99px;overflow:hidden;margin-top:5px}
+.stat .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--red2));border-radius:99px;transition:width .5s}
+.goal{margin-top:12px;background:linear-gradient(180deg,#fff8ea,#fdf0d8);border:1px dashed var(--gold);border-radius:14px;padding:12px 14px}
+.goal .row{display:flex;justify-content:space-between;font-size:13.5px;flex-wrap:wrap;gap:4px}
+.goal .bar{height:10px;background:#ecdcba;border-radius:99px;overflow:hidden;margin-top:8px}
+.goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9b26a,#8c2f2f);transition:width .5s}
+
+/* story */
+.day-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:18px}
+.day-head .d{font-family:"Ma Shan Zheng",serif;font-size:30px;color:var(--red)}
+.day-head .t{font-size:17px;font-weight:700;letter-spacing:1px}
+.day-head .scene{margin-left:auto;font-size:12px;letter-spacing:2px;color:#fff;background:var(--brown2);padding:4px 12px;border-radius:999px}
+.story-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-top:10px;position:relative;overflow:hidden}
+.story-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--red),var(--gold2),var(--red))}
+.story-text{font-size:16.5px;line-height:2.05;margin:4px 0 0;white-space:pre-line}
+.choices{display:grid;gap:11px;margin-top:18px}
+.choice{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:15px;padding:14px 16px;color:var(--ink);display:flex;gap:12px;align-items:flex-start;width:100%}
+.choice:hover{border-color:var(--gold);background:#fff6e2}
+.choice .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brown2);color:#f3e2c2;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-top:1px}
+.choice .ct{font-size:15.5px;line-height:1.7;font-weight:600}
+.choice .ch{display:block;font-size:12.5px;color:var(--ink2);font-weight:400;margin-top:2px}
+.result{background:#fbf3df;border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:16px;line-height:1.95;font-size:15.5px;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{font-size:12.5px;padding:4px 11px;border-radius:999px;font-weight:700}
+.chip.up{background:#e7efdd;color:#435c33;border:1px solid #b9cda4}
+.chip.down{background:#f7e0da;color:#8c3a2f;border:1px solid #e3b3a6}
+.chip.info{background:#f3e6c8;color:#7a5a22;border:1px solid #dec491}
+.progress-dots{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+.progress-dots i{width:8px;height:8px;border-radius:50%;background:#e0cda4}
+.progress-dots i.done{background:var(--red2)}
+.progress-dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(185,138,62,.3)}
+
+/* dressup */
+.du-grid{display:grid;gap:16px;margin-top:14px}
+@media(min-width:900px){.du-grid{grid-template-columns:340px 1fr;align-items:start}.du-left{position:sticky;top:78px}}
+.preview-card{background:linear-gradient(180deg,#fff8ea,#f9ecd2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px;text-align:center}
+.preview-card h3{margin:2px 0 0;font-size:16px;letter-spacing:1px;color:var(--brown2)}
+.preview-card .combo-sub{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.portrait{width:min(300px,80vw);margin:10px auto 2px;display:block}
+.portrait svg{width:100%;height:auto;display:block;border-radius:16px}
+.combo-name{font-weight:900;font-size:17px;color:var(--red)}
+.combo-bonus{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.7}
+.du-actions{display:flex;gap:9px;margin-top:13px}
+.du-actions .btn{flex:1;padding:12px 8px;font-size:14.5px;letter-spacing:1px}
+.shop-sec{margin-top:4px}
+.shop-sec h3{font-size:19px;letter-spacing:2px;margin:14px 0 2px;color:var(--brown2);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.shop-sec h3 small{font-size:12px;color:var(--ink2);letter-spacing:1px;font-weight:400}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:380px){.items{grid-template-columns:1fr}}
+.item{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:15px;padding:12px 13px;color:var(--ink);width:100%}
+.item .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item b{font-size:15px;line-height:1.45}
+.price{flex:none;font-size:12px;background:#f3e3c2;color:#7a5a22;border:1px solid #dec491;padding:2px 9px;border-radius:999px;font-weight:700;white-space:nowrap}
+.price.own{background:#e7efdd;color:#435c33;border-color:#b9cda4}
+.item .desc{font-size:12.5px;color:var(--ink2);line-height:1.65;margin-top:4px}
+.item .bonus{font-size:12px;color:var(--red);margin-top:5px;font-weight:700}
+.item .state{font-size:13px;font-weight:700;margin-top:8px;color:var(--green)}
+.item.trying{border-color:var(--gold);background:#fff6dd;box-shadow:0 0 0 2px rgba(185,138,62,.3)}
+.item.wearing{border-color:#b9cda4;background:#f6f9ef}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);vertical-align:-2px;margin-right:5px}
+
+/* endings */
+.ending-hero{text-align:center;padding:28px 20px}
+.ending-hero .seal{display:inline-block;background:var(--red);color:#ffeeda;font-family:"Ma Shan Zheng",serif;font-size:20px;letter-spacing:4px;padding:8px 18px 8px 22px;border-radius:8px;transform:rotate(-2deg)}
+.ending-hero h2{font-family:"Ma Shan Zheng",serif;font-weight:400;font-size:42px;margin:14px 0 4px;color:var(--brown2);letter-spacing:3px}
+.ending-hero .txt{line-height:2.05;font-size:15.5px;max-width:460px;margin:12px auto 0;text-align:left;white-space:pre-line}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:420px){.gallery{grid-template-columns:1fr}}
+.g-item{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.g-item b{font-size:15.5px}
+.g-item .g-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;margin-top:4px}
+.g-item.locked{opacity:.62;background:#f4ead4}
+.g-item .tag{font-size:11.5px;letter-spacing:2px;color:var(--gold);font-weight:700}
+.g-item.unlocked .tag{color:var(--red)}
+
+/* bottom nav */
+nav.bottom{
+ position:fixed;left:0;right:0;bottom:0;z-index:40;
+ background:rgba(46,26,18,.97);border-top:2px solid var(--gold);
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+nav.bottom .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{background:none;border:none;color:#cdb088;font-size:13px;letter-spacing:1px;padding:9px 2px 8px;min-height:56px;line-height:1.35}
+nav.bottom button .ic{display:block;font-size:19px}
+nav.bottom button.on{color:#ffd98a}
+nav.bottom button:disabled{opacity:.35}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(16px);background:var(--brown);color:#f6e7c8;padding:11px 20px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot-note{text-align:center;font-size:12px;color:var(--ink2);margin:22px 0 6px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="top-in">
+  <div class="brand">栖凤楼<small>青 楼 模 拟 器</small></div>
+  <div class="top-stats" id="topStats" style="display:none">
+   <span class="pill">📅 第 <b id="tDay">1</b> / 30 天</span>
+   <span class="pill">🪙 <b id="tSilver">0</b> 两</span>
+   <span class="pill">🌸 名气 <b id="tFame">0</b></span>
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+
+ <!-- START -->
+ <section class="screen on" id="scr-start">
+  <div class="hero">
+   <div class="lanterns">🏮 🏮 🏮</div>
+   <h1>栖凤楼</h1>
+   <div class="sub">三 十 日 · 花 落 谁 家</div>
+   <p>江南名楼栖凤楼，新来了一位姑娘。三十天里，琴棋诗酒、恩客知己、姐妹对手、妈妈桑的算盘——每一步都由你选。攒够赎身银走出这扇门，还是登上花魁之位？</p>
+  </div>
+
+  <div class="card">
+   <h2>为她起个名字</h2>
+   <div class="hint">这是她在栖凤楼的花名，从今往后，客人只认这个名字。</div>
+   <label class="fl" for="nameInput">花 名</label>
+   <input type="text" id="nameInput" maxlength="6" value="沈清晏" autocomplete="off">
+   <label class="fl">她 的 来 历</label>
+   <div class="origins" id="origins"></div>
+   <div class="start-actions">
+    <button class="btn btn-ghost" id="btnContinue" style="display:none">继续上次的故事</button>
+    <button class="btn btn-red" id="btnStart">推门入楼</button>
+   </div>
+   <div class="hint" id="saveHint" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+   <h2>楼中规矩</h2>
+   <div class="hint" style="line-height:2">
+    · 共 <b>30 天</b>，每天一个抉择，三条路，选了便不能回头。<br>
+    · 六项数值：银两、名气、才艺、容貌、人缘、自由。赎身需 <b>1800 两</b>。<br>
+    · 「换装」里可组合试穿发型与衣裳，试穿免费，确认才扣银；穿得好，客人打赏也大方。<br>
+    · 共 <b>12 种结局</b>，解锁后收进「结局图鉴」，可以慢慢集齐。
+   </div>
+  </div>
+ </section>
+
+ <!-- STORY -->
+ <section class="screen" id="scr-story">
+  <div class="stats" id="statsGrid"></div>
+  <div class="goal">
+   <div class="row"><span>🕊️ 赎身银进度</span><span><b id="goalNow">0</b> / 1800 两</span></div>
+   <div class="bar"><i id="goalBar" style="width:0%"></i></div>
+  </div>
+  <div class="progress-dots" id="dots"></div>
+  <div class="day-head">
+   <span class="d" id="dayLabel">第一天</span>
+   <span class="t" id="dayTitle"></span>
+   <span class="scene" id="dayScene"></span>
+  </div>
+  <div class="story-card">
+   <p class="story-text" id="storyText"></p>
+   <div class="choices" id="choices"></div>
+   <div id="resultBox"></div>
+  </div>
+  <div class="foot-note">每一步选择都会自动存档，关掉页面也能继续。</div>
+ </section>
+
+ <!-- DRESS UP -->
+ <section class="screen" id="scr-dress">
+  <div class="day-head">
+   <span class="d">组合试穿</span>
+   <span class="t">发型 × 衣裳</span>
+   <span class="scene">🪙 <span id="duSilver">0</span> 两</span>
+  </div>
+  <div class="du-grid">
+   <div class="du-left">
+    <div class="preview-card">
+     <h3 id="previewTitle">当前装扮</h3>
+     <div class="combo-sub" id="previewSub">点下方卡片即可试穿，发型与衣裳可同时预览</div>
+     <div class="portrait" id="portrait"></div>
+     <div class="combo-name" id="comboName"></div>
+     <div class="combo-bonus" id="comboBonus"></div>
+     <div class="du-actions">
+      <button class="btn btn-gold" id="btnBuyWear">买下并穿戴</button>
+      <button class="btn btn-ghost" id="btnCancelTry">取消试穿</button>
+     </div>
+     <div class="hint" id="duHint" style="margin-top:10px;font-size:12.5px;color:var(--ink2);line-height:1.7"></div>
+    </div>
+   </div>
+   <div>
+    <div class="shop-sec">
+     <h3>发型 <small>点击试穿 · 10 款</small></h3>
+     <div class="items" id="hairItems"></div>
+    </div>
+    <div class="shop-sec">
+     <h3>衣裳 <small>点击试穿 · 10 款</small></h3>
+     <div class="items" id="outfitItems"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ENDING -->
+ <section class="screen" id="scr-ending">
+  <div class="card ending-hero">
+   <span class="seal">结 局</span>
+   <h2 id="endTitle"></h2>
+   <div class="hint" id="endSub"></div>
+   <div class="portrait" id="endPortrait" style="width:min(240px,70vw)"></div>
+   <p class="txt" id="endText"></p>
+   <div class="chips" id="endChips" style="justify-content:center"></div>
+   <div class="start-actions">
+    <button class="btn btn-gold" id="btnCopyEnd">复制结局</button>
+    <button class="btn btn-red" id="btnAgain">再活一次</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- GALLERY -->
+ <section class="screen" id="scr-gallery">
+  <div class="day-head">
+   <span class="d">结局图鉴</span>
+   <span class="t" id="galleryCount"></span>
+  </div>
+  <div class="hint" style="margin-top:6px;color:var(--ink2);font-size:13px;line-height:1.8">十二种人生，十二种活法。未解锁的结局只露一句线索，剩下的靠你自己走出来。</div>
+  <div class="gallery" id="galleryGrid"></div>
+  <div class="card">
+   <h2>重新开始</h2>
+   <div class="hint">抹去当前进度，换一位姑娘、换一种活法。已解锁的结局图鉴会保留。</div>
+   <button class="btn btn-ghost btn-block" id="btnReset">抹去进度，重新入楼</button>
+  </div>
+ </section>
+
+</div>
+
+<nav class="bottom" id="bottomNav" style="display:none">
+ <div class="in">
+  <button data-nav="story" class="on"><span class="ic">📜</span>剧情</button>
+  <button data-nav="dress"><span class="ic">👗</span>换装试穿</button>
+  <button data-nav="gallery"><span class="ic">🏮</span>结局图鉴</button>
+  <button data-nav="start"><span class="ic">🚪</span>楼门</button>
+ </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ 数据：发型 10 款 ============ */
+var HAIRS=[
+ {id:"h0",name:"素簪垂发",price:0,desc:"一根木簪挽起长发，清清爽爽",beauty:2,fame:0,bun:"low",acc:"#8a6a4a",orn:"pin",strand:1},
+ {id:"h1",name:"银蝶流苏髻",price:240,desc:"银蝶振翅，流苏垂落耳畔",beauty:8,fame:3,bun:"high",acc:"#c0c8d8",orn:"butterfly",strand:1},
+ {id:"h2",name:"桃花双环髻",price:180,desc:"双环俏皮，簪一朵粉桃",beauty:6,fame:2,bun:"double",acc:"#e88ca0",orn:"flower",strand:0},
+ {id:"h3",name:"珍珠垂链高髻",price:320,desc:"珍珠链垂至肩头，贵气逼人",beauty:10,fame:5,bun:"high",acc:"#f0e6d2",orn:"pearl",strand:1},
+ {id:"h4",name:"青玉兰花髻",price:220,desc:"青玉兰花簪，温润如玉",beauty:7,fame:3,bun:"side",acc:"#7fae9c",orn:"flower",strand:1},
+ {id:"h5",name:"金步摇云髻",price:360,desc:"金步摇轻晃，一步一摇曳",beauty:11,fame:6,bun:"high",acc:"#d9a83e",orn:"pin",strand:0},
+ {id:"h6",name:"红绳编发长辫",price:150,desc:"红绳编进长辫，江湖儿女气",beauty:5,fame:2,bun:"braid",acc:"#b03a3a",orn:"pin",strand:1},
+ {id:"h7",name:"白玉梅花髻",price:260,desc:"白玉梅花，冷香自来",beauty:9,fame:4,bun:"low",acc:"#eef0ea",orn:"flower",strand:1},
+ {id:"h8",name:"蓝铃银饰髻",price:230,desc:"蓝铃花配银饰，清润雅致",beauty:7,fame:3,bun:"side",acc:"#7d9cc4",orn:"butterfly",strand:1},
+ {id:"h9",name:"凤凰金冠髻",price:420,desc:"金凤展翅，花魁才配得上",beauty:13,fame:9,bun:"crown",acc:"#e0aa3e",orn:"butterfly",strand:1}
+];
+/* ============ 数据：衣裳 10 款 ============ */
+var OUTFITS=[
+ {id:"o0",name:"粗布素衣",price:0,desc:"洗得发白的旧衣，干干净净",beauty:1,fame:0,main:"#9a8b78",trim:"#cbbfa8",inner:"#e8dfce",pattern:"none"},
+ {id:"o1",name:"月白绣兰裙",price:200,desc:"月白底绣兰花，清雅脱俗",beauty:7,fame:3,main:"#dfe4e2",trim:"#7fae9c",inner:"#ffffff",pattern:"flower"},
+ {id:"o2",name:"胭脂红罗裙",price:280,desc:"一袭胭脂红，艳而不俗",beauty:9,fame:5,main:"#a63d3d",trim:"#d9b26a",inner:"#f7e3d0",pattern:"flower"},
+ {id:"o3",name:"湖蓝水纹衫",price:210,desc:"湖蓝如水，波纹暗绣",beauty:7,fame:3,main:"#5f86a8",trim:"#cfe0ee",inner:"#eef4fa",pattern:"wave"},
+ {id:"o4",name:"鹅黄蝶恋花",price:190,desc:"鹅黄轻盈，蝴蝶扑花",beauty:6,fame:3,main:"#e8c96a",trim:"#b98a3e",inner:"#fff6dd",pattern:"flower"},
+ {id:"o5",name:"墨绿织金袍",price:320,desc:"墨绿织金，沉稳大气",beauty:9,fame:6,main:"#33503f",trim:"#d9b26a",inner:"#e9dfc4",pattern:"wave"},
+ {id:"o6",name:"粉霞珍珠衫",price:260,desc:"粉霞色缀珍珠，少女心事",beauty:8,fame:4,main:"#e8a7b8",trim:"#ffffff",inner:"#fff0f3",pattern:"dot"},
+ {id:"o7",name:"紫烟流光裙",price:300,desc:"紫烟缭绕，流光溢彩",beauty:10,fame:6,main:"#7d639e",trim:"#d9c8ee",inner:"#f0e8fa",pattern:"dot"},
+ {id:"o8",name:"雪白狐裘披",price:340,desc:"雪白狐裘，冬日里的一团暖",beauty:10,fame:5,main:"#f2ede2",trim:"#c9b18c",inner:"#ffffff",pattern:"none"},
+ {id:"o9",name:"金线凤凰华服",price:460,desc:"金线绣凤，满楼只此一件",beauty:14,fame:10,main:"#8c2f2f",trim:"#e0aa3e",inner:"#f7e3c0",pattern:"flower"}
+];
+/* ============ 身世 ============ */
+var ORIGINS=[
+ {id:"scholar",name:"书香门第",desc:"家道中落的官家小姐，琴棋书画样样通。才艺 +15，人缘 +5。",fx:{talent:15,social:5}},
+ {id:"jianghu",name:"江湖孤女",desc:"自幼漂泊，胆大心细，什么场面没见过。自由 +15，人缘 +10。",fx:{freedom:15,social:10}},
+ {id:"beauty",name:"绝色佳人",desc:"天生一副好容貌，往那一站就是招牌。容貌 +15，名气 +8。",fx:{beauty:15,fame:8}}
+];
+/* ============ 30 天剧情 ============ */
+/* fx: silver/fame/talent/beauty/social/freedom；tip:true 打赏随容貌名气加成；f: 剧情标记 */
+var DAYS=[
+{t:"初入栖凤楼",s:"楼门",x:"马车停在栖凤楼后门。妈妈桑柳三娘上下打量你，帕子一甩：「模样还行。记住，在这楼里，银子是命，名气是脸，自由——得自己挣。」\n她指了指楼上：「今晚先歇着，明日开始学规矩。」",o:[
+ {t:"恭敬行礼：「全凭妈妈安排。」",h:"乖顺听话",r:"柳三娘脸色缓了缓：「是个懂事的。」她多给了你一床新被褥。",fx:{social:6,fame:2}},
+ {t:"抬头直视：「我会把自己赎出去的。」",h:"不卑不亢",r:"柳三娘愣了一下，忽然笑了：「有骨气。赎身银一千八百两，我等着看。」",fx:{freedom:8,fame:3}},
+ {t:"悄悄塞给她一支旧银簪",h:"花钱打点",r:"簪子入手，柳三娘眉眼弯了：「小丫头上道。往后有好客人，我先想着你。」",fx:{silver:-30,social:10}}]},
+{t:"学规矩",s:"后院",x:"教习嬷嬷把茶盏、团扇、步态一一纠正。隔壁传来琴声，是头牌姐姐苏晚晴在练曲，楼里的姑娘们都说她是下一任花魁。",o:[
+ {t:"专心练步态与礼仪",h:"打好基础",r:"嬷嬷难得夸人：「这身段，往后错不了。」",fx:{beauty:5,talent:4}},
+ {t:"偷偷溜去听苏晚晴弹琴",h:"偷师学艺",r:"一曲《高山流水》听得你入了神，指法全记在了心里。",fx:{talent:9}},
+ {t:"帮嬷嬷捶背套近乎",h:"讨好长辈",r:"嬷嬷被哄得合不拢嘴，私下教你几句应付客人的话术。",fx:{social:8}}]},
+{t:"第一堂琴课",s:"琴房",x:"琴师顾先生年过半百，摇头道：「琴如其人。先说说，你想弹给谁听？」",o:[
+ {t:"「弹给懂我的人听。」",h:"以琴会友",r:"顾先生眼中一亮，亲自为你调弦：「好，那我便教你真本事。」",fx:{talent:10}},
+ {t:"「弹给肯出银子的人听。」",h:"务实赚钱",r:"顾先生叹气，却也教你几首客人最爱点的热闹曲子。",fx:{talent:5,silver:20}},
+ {t:"默默苦练基本功到深夜",h:"勤能补拙",r:"手指磨出了茧，音却一日比一日稳。",fx:{talent:8,freedom:2}}]},
+{t:"姐妹初见",s:"绣房",x:"同屋的姑娘叫小桃，圆脸爱笑，塞给你一块桂花糕：「别怕，楼里姐妹多，互相照应着就熬过去了。」对面床的阿绫却冷哼一声，翻了个身。",o:[
+ {t:"分一半糕给阿绫",h:"以和为贵",r:"阿绫愣了半晌，闷闷道了声谢。夜里她把多余的炭盆推到了你这边。",fx:{social:9},f:"sister"},
+ {t:"和小桃聊到半夜",h:"交个朋友",r:"小桃把楼里的人物关系讲了个遍，谁好谁坏，你心里有了数。",fx:{social:7,fame:2},f:"sister"},
+ {t:"早早睡下，养精蓄锐",h:"独善其身",r:"一夜好眠，明日气色极佳。",fx:{beauty:4}}]},
+{t:"第一位客人",s:"雅间",x:"今晚你第一次陪客。来的是位年轻书生，姓陆，衣着清贫却目光清亮，点了你，只为听一首曲子、说说话。",o:[
+ {t:"弹一首清雅的《平沙落雁》",h:"以才动人",r:"一曲终了，陆书生怔怔道：「姑娘琴里，有山水。」他把仅有的碎银都留下了。",fx:{silver:45,talent:4,fame:4},tip:1,f:"scholar"},
+ {t:"陪他聊诗书文章",h:"投其所好",r:"从李杜聊到时局，他越聊越惊讶：「姑娘若是男儿身，必是状元之才。」",fx:{fame:6,social:5},f:"scholar"},
+ {t:"规规矩矩斟酒布菜",h:"稳妥不出错",r:"一顿饭吃得平平无奇，赏钱也平平无奇。",fx:{silver:30}}]},
+{t:"妈妈桑的算盘",s:"账房",x:"柳三娘把账本拍在你面前：「楼里吃穿用度都要钱。你若想攒赎身银，就得比别人多挣。东街布庄的王老板出手大方，就是脾气臭。」",o:[
+ {t:"「我去会会王老板。」",h:"迎难而上",r:"王老板起初骂骂咧咧，被你三言两语顺了毛，临走赏了个大红包。",fx:{silver:110,social:4},tip:1,f:"merchant"},
+ {t:"「我想先把才艺练好。」",h:"厚积薄发",r:"柳三娘撇嘴：「随你，别饿着就行。」你转身进了琴房。",fx:{talent:9}},
+ {t:"帮柳三娘理账",h:"显露本事",r:"账目理得清清楚楚，柳三娘看你的眼神不一样了：「你这丫头，不简单。」",fx:{social:6,freedom:5},f:"madam"}]},
+{t:"诗会邀约",s:"画舫",x:"城中才子在画舫办诗会，指名请栖凤楼的姑娘去助兴。苏晚晴本是首选，她却忽然病了，柳三娘把你推了出去：「顶上！」",o:[
+ {t:"当场作诗一首",h:"才华出众",r:"「栖凤楼里栖凤凰」——你的诗句当晚就传遍了画舫。",fx:{fame:12,talent:5,silver:50},tip:1},
+ {t:"抚琴伴诗，低调衬托",h:"甘当绿叶",r:"琴声衬得诗人们诗兴大发，散场时好几位公子打听你的名字。",fx:{fame:7,silver:60},tip:1},
+ {t:"推说不适，把机会让给阿绫",h:"成人之美",r:"阿绫在诗会上出了风头，回来红着脸塞给你一包银子：「谢了。」",fx:{social:10,silver:40}}]},
+{t:"舞房风波",s:"舞房",x:"排练新舞时，阿绫故意踩了你的裙角，你险些摔倒。众目睽睽，她挑衅地看着你。",o:[
+ {t:"顺势旋身，把失误变成新动作",h:"临场应变",r:"一个漂亮的旋身惊艳全场，舞师当场把领舞位置给了你。",fx:{fame:9,talent:6,beauty:3}},
+ {t:"忍下这口气，继续排练",h:"隐忍为上",r:"小桃替你不平，你却摇摇头。小不忍则乱大谋。",fx:{social:4,freedom:3}},
+ {t:"当场质问阿绫",h:"不吃哑巴亏",r:"吵了一架，柳三娘各打五十大板。阿绫从此不敢明着欺负你。",fx:{fame:3,social:-4}}]},
+{t:"陆书生再访",s:"雅间",x:"陆书生又来了，抱着一摞书：「上次听姑娘谈诗，受益匪浅。这些书，送你解闷。」书页里夹着一朵干梅花。",o:[
+ {t:"收下书，约他下次论诗",h:"知己难得",r:"你们约好每月十五论诗。他走后，你把梅花夹进了最喜欢的那本书里。",fx:{talent:6,social:5},f:"scholar"},
+ {t:"婉拒：「楼里规矩，不收私礼。」",h:"守规矩",r:"他眼中闪过失落，仍把书留在了门房。柳三娘听说后夸你懂事。",fx:{social:5,fame:3}},
+ {t:"请他为你题一幅字",h:"借名扬名",r:"「清晏」二字写得风骨卓然，挂在房中，客人见了都要夸一句。",fx:{fame:8,beauty:2},f:"scholar"}]},
+{t:"花朝节",s:"大堂",x:"花朝节，栖凤楼张灯结彩，客人如云。柳三娘放话：今晚谁挣得最多，赏银翻倍，还能挑一间朝南的房。",o:[
+ {t:"登台献舞，艳惊四座",h:"拼一把",r:"一曲胡旋舞跳得满堂喝彩，赏银像雨点一样落进托盘。",fx:{silver:160,fame:10,beauty:3},tip:1},
+ {t:"在雅间陪贵客品茶论道",h:"走高端路线",r:"贵客们出手阔绰，还约了下次的局。",fx:{silver:130,social:6},tip:1},
+ {t:"帮小桃招呼客人",h:"姐妹互助",r:"小桃挣了个盆满钵满，分你一半，还说欠你一个人情。",fx:{silver:80,social:10},f:"sister"}]},
+{t:"神秘的将军",s:"雅间",x:"一位年轻将军微服而来，眉目英挺，只点了一壶酒，听你弹了三遍《十面埋伏》，临走留下一块玉佩：「边关苦寒，听姑娘的琴，像回了家。」",o:[
+ {t:"收下玉佩，敬他一杯践行酒",h:"英雄惜才",r:"他仰头饮尽：「待我凯旋，再来听琴。」玉佩温润，价值不菲。",fx:{silver:90,fame:6},f:"general"},
+ {t:"请他讲讲边关故事",h:"好奇心重",r:"大漠孤烟、长河落日，你听得入了迷，眼界开阔了许多。",fx:{talent:5,freedom:6},f:"general"},
+ {t:"退回玉佩：「太贵重了。」",h:"不贪不占",r:"将军朗声大笑：「好骨气！」赏银反而给得更多。",fx:{silver:120,fame:5},tip:1}]},
+{t:"苏晚晴的邀约",s:"苏晚晴房",x:"头牌苏晚晴请你喝茶，话里有话：「楼里新人一茬接一茬。你若肯跟着我，我保你吃香喝辣；若想跟我争花魁……」她笑了笑，没说完。",o:[
+ {t:"「姐姐提携，妹妹感激不尽。」",h:"投靠头牌",r:"苏晚晴满意点头，往后好局子总带上你，你的名气跟着水涨船高。",fx:{fame:8,social:6,silver:60}},
+ {t:"「花魁之位，各凭本事。」",h:"正面宣战",r:"苏晚晴挑眉：「好，我等着。」楼里上下都知道，新人要挑战头牌了。",fx:{fame:10,freedom:4}},
+ {t:"「我只想攒够银子赎身。」",h:"表明志向",r:"苏晚晴怔了怔，轻声道：「我当年也这么想……」她塞给你一包碎银。",fx:{silver:70,freedom:6}}]},
+{t:"王老板的寿宴",s:"王府",x:"布庄王老板六十大寿，请栖凤楼的姑娘去府上献艺。他私下对你说：「你若肯常来陪我说话，银子不是问题。」",o:[
+ {t:"献上一曲，落落大方",h:"专业讨喜",r:"王老板乐得合不拢嘴，当场赏了金镯子一对。",fx:{silver:180,fame:6},tip:1,f:"merchant"},
+ {t:"与王夫人攀谈，夸她持家有方",h:"夫人外交",r:"王夫人对你印象极好，往后府上有宴必请你，还常送衣料。",fx:{social:10,silver:90},f:"merchant"},
+ {t:"婉言谢绝私下往来",h:"保持距离",r:"王老板哼了一声，赏钱却没少给——他就吃这一套。",fx:{silver:110,fame:4},tip:1}]},
+{t:"病中",s:"卧房",x:"连日劳累，你病倒了，烧得迷迷糊糊。小桃守了你一夜，阿绫悄悄送来一碗姜汤，放在门口就走。",o:[
+ {t:"安心养病，谢过姐妹",h:"休养生息",r:"病来如山倒，病去如抽丝。养好后气色反而更胜从前。",fx:{beauty:6,social:6}},
+ {t:"拖着病体也要练琴",h:"拼命三娘",r:"琴艺精进，却落下咳嗽的毛病，嬷嬷心疼地直摇头。",fx:{talent:9,beauty:-3}},
+ {t:"趁病读书，充实自己",h:"病中充电",r:"读完陆书生送的书，你对人生的想法又深了一层。",fx:{talent:7,freedom:4}}]},
+{t:"江湖客",s:"后门",x:"深夜后门，一个受伤的江湖客翻墙进来，捂着伤口求你别声张。他腰间挂着一块令牌，刻着「义」字。",o:[
+ {t:"替他包扎，藏进柴房",h:"侠义相助",r:"天亮前他悄然离去，留下一句：「姑娘大恩，江湖必报。」",fx:{freedom:8,social:4},f:"jianghu"},
+ {t:"给他银子，让他快走",h:"破财消灾",r:"他深深一揖：「这份情，我记下了。」",fx:{silver:-40,freedom:5},f:"jianghu"},
+ {t:"喊人来，把他交给柳三娘",h:"明哲保身",r:"柳三娘赏了你，却也嘀咕：「这丫头心太硬。」",fx:{silver:60,social:-5}}]},
+{t:"才艺大比拼",s:"大堂",x:"楼里每月一次才艺比拼，胜者可免一月杂役，还能得柳三娘的赏。苏晚晴、阿绫都报了名。",o:[
+ {t:"琴舞双绝，压轴登场",h:"全力以赴",r:"琴声起、舞袖扬，满堂寂静后是雷鸣般的掌声。你赢了！",fx:{fame:13,talent:6,silver:100},tip:1},
+ {t:"唱一首自创的小曲",h:"另辟蹊径",r:"小曲朗朗上口，第二天满城都在哼，栖凤楼的姑娘又火了一个。",fx:{fame:11,talent:5}},
+ {t:"为小桃伴奏，助她夺魁",h:"成全姐妹",r:"小桃夺魁哭得稀里哗啦，把赏银全塞给了你。",fx:{social:12,silver:70},f:"sister"}]},
+{t:"流言蜚语",s:"绣房",x:"楼里传起闲话，说你「攀高枝」「心机深」。小桃气得要去理论，阿绫在一旁看热闹。",o:[
+ {t:"一笑置之，用实力说话",h:"清者自清",r:"流言止于智者。几日后客人点名要你，闲话不攻自破。",fx:{fame:6,freedom:4}},
+ {t:"查清源头，当面澄清",h:"雷厉风行",r:"原来是落选的姑娘嫉妒。你不追究，她反而羞愧道歉。",fx:{social:7,fame:4}},
+ {t:"请柳三娘出面整顿",h:"借力打力",r:"柳三娘敲打了众人一番，顺带夸你「是我看好的人」。",fx:{social:6,fame:5},f:"madam"}]},
+{t:"宫里的消息",s:"账房",x:"柳三娘神神秘秘：「宫里要选民间艺人进宫献艺，若被选中，赏赐丰厚，还可能得贵人青眼。咱们楼只有一个名额。」",o:[
+ {t:"「妈妈，我想试试。」",h:"抓住机会",r:"柳三娘上下打量你：「行，就你了。给我长脸！」你开始加紧排练。",fx:{fame:8,talent:6},f:"palace"},
+ {t:"把名额让给苏晚晴",h:"成人之美",r:"苏晚晴承了你的情，私下教你压箱底的绝活。",fx:{talent:10,social:8}},
+ {t:"「宫里规矩大，我怕。」",h:"安于现状",r:"柳三娘摇头叹气，转身去找别人了。",fx:{freedom:3}}]},
+{t:"陆书生高中",s:"大堂",x:"捷报传来：陆书生高中进士！他第一时间来到栖凤楼，当众道：「若非姑娘以诗相励，陆某难有今日。」满楼哗然。",o:[
+ {t:"福身道贺：「是公子自己争气。」",h:"谦逊有礼",r:"他深深一揖，留下一笔丰厚的谢礼和一封亲笔信。",fx:{silver:120,fame:10},f:"scholar"},
+ {t:"与他对饮，畅谈未来",h:"知己叙旧",r:"他说起外放做官的打算，目光灼灼：「等我站稳脚跟……」话没说完。",fx:{social:8,freedom:5},f:"scholar"},
+ {t:"请他为栖凤楼题匾",h:"为楼争光",r:"新科进士亲笔题匾，栖凤楼声名大噪，柳三娘乐开了花。",fx:{fame:12,social:6},f:"madam"}]},
+{t:"将军凯旋",s:"雅间",x:"边关大捷，将军凯旋归来，头一晚就来了栖凤楼。他比从前黑了些，眼神却更亮：「我说过，凯旋再来听琴。」",o:[
+ {t:"为他弹一曲《将军令》",h:"以琴贺捷",r:"琴声铿锵，他听得热泪盈眶，赏银如流水。",fx:{silver:170,fame:8},tip:1,f:"general"},
+ {t:"问他边关的风土人情",h:"向往远方",r:"他讲起大漠星空，你听得心驰神往——外面的世界那么大。",fx:{freedom:9,talent:4},f:"general"},
+ {t:"劝他少饮酒，保重身体",h:"温柔体贴",r:"他愣了愣，低声道：「多少年没人跟我说这话了。」",fx:{social:9,silver:80},f:"general"}]},
+{t:"王老板求亲",s:"雅间",x:"王老板郑重其事地来了：「我年纪大了，想纳你为妾。聘礼三千两，往后吃穿不愁，你考虑考虑。」",o:[
+ {t:"「容我想想。」先拖着",h:"缓兵之计",r:"王老板也不恼，留下聘礼单子：「我等你回话。」",fx:{silver:60,fame:4},f:"merchant"},
+ {t:"婉拒：「我志不在此。」",h:"心意已决",r:"王老板叹气：「你这丫头，有志气。」往后他待你反而更客气。",fx:{freedom:8,fame:5}},
+ {t:"开条件：「我要正妻之位。」",h:"狮子大开口",r:"王老板被噎得说不出话，灰溜溜走了，楼里笑成一片。",fx:{fame:7,social:4}}]},
+{t:"姐妹夜话",s:"卧房",x:"夜深人静，小桃和阿绫挤到你床上。阿绫难得软了语气：「其实……我也想赎身，就是攒不下钱。」小桃说：「咱们仨，往后要一直好好的。」",o:[
+ {t:"约定将来一起开绣坊",h:"姐妹同心",r:"三人击掌为誓。窗外月光如水，未来好像有了形状。",fx:{social:12,freedom:6},f:"sister"},
+ {t:"教她们记账攒钱的法子",h:"授人以渔",r:"阿绫学得最认真，第一次觉得日子有了盼头。",fx:{social:9,talent:4},f:"sister"},
+ {t:"说说各自的心事",h:"交心之夜",r:"哭哭笑笑到天亮，三颗心贴得更近了。",fx:{social:10,beauty:2},f:"sister"}]},
+{t:"花魁大选将至",s:"大堂",x:"三年一度的花魁大选定在月末，全城名楼的姑娘都要参加。柳三娘把你和苏晚晴叫到一起：「栖凤楼的脸面，就看你俩了。」",o:[
+ {t:"闭关苦练新曲新舞",h:"临阵磨枪",r:"七日苦练，技艺又上一层楼。",fx:{talent:12,beauty:3}},
+ {t:"四处结交评委与名士",h:"人脉先行",r:"茶会诗会跑了个遍，评委们对你印象极佳。",fx:{social:10,fame:8}},
+ {t:"置办行头，惊艳亮相",h:"人靠衣装",r:"你去「换装」里挑了行头——剩下的，就看台上的了。",fx:{beauty:8,fame:5}}]},
+{t:"苏晚晴病倒",s:"苏晚晴房",x:"大选前夕，苏晚晴忽然病倒，烧得说胡话。她抓着你的手：「栖凤楼……不能输……替我……」",o:[
+ {t:"衣不解带照顾她",h:"姐妹情深",r:"她退烧后看着你，半晌道：「花魁之位，我让给你也甘心。」",fx:{social:12,fame:5}},
+ {t:"请最好的大夫，垫付药钱",h:"仗义疏财",r:"大夫说再晚半天就危险了。苏晚晴醒来，把压箱底的曲谱给了你。",fx:{silver:-80,talent:10,social:8}},
+ {t:"趁她病倒，全力备赛",h:"机会主义",r:"你练得更刻苦了，只是夜里总想起她那句胡话。",fx:{talent:9,fame:4,social:-4}}]},
+{t:"江湖故人",s:"后门",x:"深夜，后门传来三声轻叩。是那位江湖客！他递来一包银子和一张地图：「恩情必报。这地图上标了条出城的密道，姑娘若想走，随时。」",o:[
+ {t:"收下地图与银子",h:"留条后路",r:"地图贴身藏好。走或不走，选择权第一次握在自己手里。",fx:{silver:100,freedom:10},f:"jianghu"},
+ {t:"只收地图，退回银子",h:"不贪不占",r:"他抱拳：「姑娘高义。」身影消失在夜色里。",fx:{freedom:12},f:"jianghu"},
+ {t:"婉拒：「我自有我的路。」",h:"心意已决",r:"他深深看了你一眼：「好，江湖再见。」",fx:{freedom:6,fame:4}}]},
+{t:"柳三娘的真心话",s:"账房",x:"柳三娘难得喝了酒，拉着你说起年轻时：「我当年也想赎身，银子攒够了，却舍不得这楼……你不一样，你眼里有光。」",o:[
+ {t:"陪她喝一杯，听她讲当年",h:"将心比心",r:"一老一少聊到半夜。她拍拍你：「往后这楼，我想交给你。」",fx:{social:10,freedom:5},f:"madam"},
+ {t:"请她指点经营之道",h:"虚心求教",r:"柳三娘倾囊相授，账目、人情、门道，你学了个遍。",fx:{talent:8,social:6},f:"madam"},
+ {t:"劝她早些休息",h:"体贴入微",r:"她摆摆手，眼眶却红了：「去吧，好孩子。」",fx:{social:8}}]},
+{t:"大选初赛",s:"花魁台",x:"花魁大选初赛，台下人山人海。轮到你登台，琴声起，全场安静。评委席上坐着陆进士、将军，还有宫里来的公公。",o:[
+ {t:"弹奏苦练的新曲",h:"实力说话",r:"一曲终了，掌声雷动。公公低声对随从说了句什么。",fx:{fame:14,talent:5,silver:80},tip:1},
+ {t:"琴舞结合，惊艳全场",h:"放大招",r:"水袖翻飞如蝶，台下叫好声震天，你的名字传遍全城。",fx:{fame:16,beauty:4,silver:100},tip:1},
+ {t:"唱那首自创小曲",h:"亲民路线",r:"全场跟着哼唱，气氛热烈，你的人气一时无两。",fx:{fame:13,social:6,silver:70},tip:1}]},
+{t:"决赛前夜",s:"卧房",x:"明日就是花魁决赛。你与苏晚晴并列第一。夜里，几封信同时送到：陆进士的、将军的、王老板的，还有宫里的邀约。",o:[
+ {t:"早早休息，养精蓄锐",h:"以逸待劳",r:"一夜无梦。明日，无论结果如何，你都尽力了。",fx:{beauty:6,talent:4}},
+ {t:"连夜打磨决赛曲目",h:"精益求精",r:"最后一个音改了七遍，终于圆满。",fx:{talent:10,beauty:-2}},
+ {t:"与姐妹们吃一顿团圆饭",h:"珍惜当下",r:"小桃哭了，阿绫也红了眼：「不管明天怎样，咱们都是姐妹。」",fx:{social:11},f:"sister"}]},
+{t:"花魁决赛",s:"花魁台",x:"决赛之夜，华灯如昼。你与苏晚晴先后登台，她的舞如天女散花，你的琴如高山流水。评委迟迟未决，台下呼声一浪高过一浪。",o:[
+ {t:"即兴加奏一曲《凤求凰》",h:"出奇制胜",r:"琴声如诉，满场动容。苏晚晴在台下轻轻鼓掌，眼里有泪也有笑。",fx:{fame:16,talent:6,silver:150},tip:1},
+ {t:"邀苏晚晴同台合奏",h:"双姝并蒂",r:"琴舞合璧，惊艳绝伦。评委拍案：「此乃千古佳话！」",fx:{fame:15,social:10,silver:120},tip:1},
+ {t:"稳扎稳打，完成表演",h:"稳中求胜",r:"无可挑剔的表演，评委们频频点头。",fx:{fame:12,silver:100},tip:1}]},
+{t:"尘埃落定",s:"栖凤楼",x:"三十天了。赎身银、名气、人情、自由——你手里攥着的，是这三十天挣来的一切。柳三娘站在楼门口，看着你：「说吧，往后你想怎么活？」",o:[
+ {t:"「我要赎身，走出这扇门。」",h:"奔向自由",r:"柳三娘沉默良久，缓缓点头。",fx:{freedom:10},f:"intentRedeem"},
+ {t:"「我要留下来，登上最高处。」",h:"志在巅峰",r:"柳三娘笑了：「好，这楼的将来，就看你了。」",fx:{fame:8},f:"intentStay"},
+ {t:"「我想先看看外面的世界。」",h:"心向远方",r:"风吹起你的裙角，远方有山有水有江湖。",fx:{freedom:8,social:4},f:"intentLeave"}]}
+];
+
+/* ============ 结局 12 种 ============ */
+var ENDINGS=[
+ {id:"redeem",name:"自赎自由",tag:"自由结局",hint:"攒够赎身银，心向自由",desc:"一千八百两白银拍在账桌上，卖身契当众烧成灰。你走出栖凤楼那天，阳光正好。后来你在城南开了间琴馆，收女学生，教她们弹琴，也教她们——自己的命，自己挣。"},
+ {id:"huakui",name:"花魁加冕",tag:"巅峰结局",hint:"名气与才艺双双登顶",desc:"花魁冠戴在你头上，满城灯火为你而亮。从今往后，栖凤楼的招牌就是你的名字。你站在最高处，俯瞰这座城，忽然明白：这条路，是你自己一步一步走上来的。"},
+ {id:"marry",name:"嫁入豪门",tag:"姻缘结局",hint:"与富商结缘，人缘极佳",desc:"十里红妆，八抬大轿。王家明媒正娶，你成了当家主母。账本、铺面、人情往来，你打理得井井有条——谁说出身决定命运？"},
+ {id:"scholar",name:"琴瑟和鸣",tag:"知己结局",hint:"与书生结缘，才艺出众",desc:"陆进士外放为官，临行前三媒六聘，娶你为妻。婚后琴瑟和鸣，他办公你抚琴，百姓都说县令夫人是天仙下凡。只有你知道，这幸福是你挣来的。"},
+ {id:"general",name:"随军远行",tag:"江湖结局",hint:"与将军结缘，心向远方",desc:"你跟着将军去了边关，在大漠星空下弹琴，军中将士都喊你一声「嫂子」。风沙磨粗了皮肤，却吹不散眼里的光。"},
+ {id:"jianghu",name:"远走江湖",tag:"自由结局",hint:"自由极高，不恋繁华",desc:"密道尽头是城外十里亭，你回头看了一眼栖凤楼的灯火，转身没入夜色。后来江湖上多了个行侠仗义的女琴师，琴声到处，不平事平。"},
+ {id:"madam",name:"接掌栖凤楼",tag:"传承结局",hint:"得妈妈桑信任，家底丰厚",desc:"柳三娘把楼契交到你手里：「交给你，我放心。」你立下新规矩：姑娘们可自愿赎身，楼里设学堂教读书识字。栖凤楼从此不一样了。"},
+ {id:"palace",name:"入宫献艺",tag:"宫廷结局",hint:"才貌双全，得贵人青眼",desc:"一曲动君王。你被留在宫中乐坊，成了御前女乐师。宫墙深深，你的琴声却传遍了每一座宫殿。"},
+ {id:"sisters",name:"姐妹绣坊",tag:"姐妹结局",hint:"姐妹同心，人缘极佳",desc:"你、小桃、阿绫三人凑钱赎了身，在城东开了间绣坊。生意红火，笑声不断。当年的誓言，真的实现了。"},
+ {id:"qingguan",name:"名动京城",tag:"才名结局",hint:"才艺登顶，清名远播",desc:"你成了京城第一清倌人，卖艺不卖身，王公贵族排队听琴，千金难求一曲。你的诗集印了三版，读书人人手一册。"},
+ {id:"writer",name:"游历著书",tag:"远方结局",hint:"才艺与自由兼备",desc:"你背着琴走遍大江南北，把见闻写成游记。多年后这本书成了畅销书，扉页上写着：「献给每一个想走出那扇门的姑娘。」"},
+ {id:"plain",name:"小院安稳",tag:"平淡结局",hint:"不争不抢，岁月静好",desc:"没有大富大贵，也没有惊天动地。你在城郊置了间小院，种花、弹琴、晒太阳。日子平平淡淡，却是自己的。"}
+];
+function decideEnding(st){
+ var f=st.flags||{};
+ if(f.intentRedeem && st.silver>=1800) return "redeem";
+ if(f.intentLeave && f.jianghu && st.freedom>=68) return "jianghu";
+ if(f.intentStay && st.fame>=86 && st.talent>=64) return "huakui";
+ if(st.silver>=1800 && st.freedom>=50) return "redeem";
+ if(f.jianghu && st.freedom>=78) return "jianghu";
+ if(st.talent>=92 && st.fame>=72) return "qingguan";
+ if(f.merchant && st.social>=70 && st.silver>=900) return "marry";
+ if(f.scholar && st.talent>=64 && st.social>=54) return "scholar";
+ if(f.general && st.freedom>=54) return "general";
+ if(f.sister && st.social>=82) return "sisters";
+ if(f.madam && st.silver>=1000 && st.social>=62) return "madam";
+ if(f.palace && st.talent>=68 && st.beauty>=52) return "palace";
+ if(st.fame>=92 && st.talent>=62) return "huakui";
+ if(st.talent>=74 && st.freedom>=54) return "writer";
+ if(st.silver>=1800) return "redeem";
+ return "plain";
+}
+
+/* ============ 状态 ============ */
+var SAVE_KEY="qifenglou_save_v1", END_KEY="qifenglou_endings_v1";
+var GOAL=1800;
+var state=null;        // 当前存档
+var tryHair=null, tryOutfit=null; // 试穿中（未确认）
+var selOrigin="scholar";
+var lastResult=null;   // {text, chips[]}
+
+function freshState(name,originId){
+ var o=ORIGINS.filter(function(x){return x.id===originId})[0]||ORIGINS[0];
+ var st={name:name||"沈清晏",origin:originId,day:1,silver:150,fame:10,talent:22,beauty:32,social:22,freedom:8,
+  ownedHair:["h0"],ownedOutfit:["o0"],wearHair:"h0",wearOutfit:"o0",flags:{},finished:false,endingId:null,phase:"choose"};
+ Object.keys(o.fx).forEach(function(k){st[k]+=o.fx[k]});
+ return st;
+}
+function save(){ if(state) try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){} }
+function loadSave(){ try{var s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null} }
+function unlockedEndings(){ try{return JSON.parse(localStorage.getItem(END_KEY)||"[]")}catch(e){return[]} }
+function unlockEnding(id){ var a=unlockedEndings(); if(a.indexOf(id)<0){a.push(id);try{localStorage.setItem(END_KEY,JSON.stringify(a))}catch(e){}} }
+
+function hairById(id){return HAIRS.filter(function(h){return h.id===id})[0]||HAIRS[0]}
+function outfitById(id){return OUTFITS.filter(function(o){return o.id===id})[0]||OUTFITS[0]}
+function effBeauty(st){return Math.min(100,st.beauty+hairById(st.wearHair).beauty+outfitById(st.wearOutfit).beauty)}
+function effFame(st){return Math.min(100,st.fame+Math.round((hairById(st.wearHair).fame+outfitById(st.wearOutfit).fame)/2))}
+function clampStats(st){
+ ["fame","talent","beauty","social","freedom"].forEach(function(k){st[k]=Math.max(0,Math.min(100,st[k]))});
+ st.silver=Math.max(0,st.silver);
+}
+
+/* ============ 人物立绘（原创 SVG） ============ */
+function portraitSVG(hair,outfit){
+ var acc=hair.acc, main=outfit.main, trim=outfit.trim, inner=outfit.inner;
+ var pat="";
+ if(outfit.pattern==="flower"){
+  pat='<g fill="'+trim+'" opacity=".55"><circle cx="105" cy="320" r="7"/><circle cx="195" cy="335" r="6"/><circle cx="150" cy="355" r="7"/><circle cx="118" cy="262" r="5"/><circle cx="186" cy="258" r="5"/></g>'
+     +'<g fill="#ffffff" opacity=".7"><circle cx="105" cy="320" r="2.6"/><circle cx="195" cy="335" r="2.2"/><circle cx="150" cy="355" r="2.6"/></g>';
+ }else if(outfit.pattern==="wave"){
+  pat='<g fill="none" stroke="'+trim+'" stroke-width="3" opacity=".55"><path d="M82 322 q17 -12 34 0 t34 0 t34 0 t34 0"/><path d="M88 348 q17 -12 34 0 t34 0 t34 0"/></g>';
+ }else if(outfit.pattern==="dot"){
+  pat='<g fill="'+trim+'" opacity=".8"><circle cx="108" cy="300" r="3.4"/><circle cx="140" cy="330" r="3.4"/><circle cx="178" cy="305" r="3.4"/><circle cx="196" cy="345" r="3.4"/><circle cx="122" cy="356" r="3.4"/><circle cx="162" cy="362" r="3"/></g>';
+ }
+ var strandLen = hair.strand? 268:225;
+ var backHair='<path d="M104 118 C96 180 100 '+strandLen+' 112 '+(strandLen+22)+' L132 '+(strandLen+6)+' C124 200 124 150 128 122 Z" fill="#2b1a12"/>'
+             +'<path d="M196 118 C204 180 200 '+strandLen+' 188 '+(strandLen+22)+' L168 '+(strandLen+6)+' C176 200 176 150 172 122 Z" fill="#2b1a12"/>';
+ if(hair.bun==="braid"){
+  backHair+='<path d="M196 150 q22 60 8 128" stroke="#2b1a12" stroke-width="17" fill="none" stroke-linecap="round"/>'
+           +'<path d="M196 150 q22 60 8 128" stroke="'+acc+'" stroke-width="4" fill="none" stroke-dasharray="7 9" stroke-linecap="round"/>'
+           +'<circle cx="203" cy="282" r="6" fill="'+acc+'"/>';
+ }
+ var bun="";
+ if(hair.bun==="high") bun='<circle cx="150" cy="76" r="27" fill="#2b1a12"/><path d="M128 66 q22 -16 44 0" stroke="#4a2e1e" stroke-width="4" fill="none"/>';
+ else if(hair.bun==="double") bun='<circle cx="108" cy="92" r="21" fill="#2b1a12"/><circle cx="192" cy="92" r="21" fill="#2b1a12"/>';
+ else if(hair.bun==="side") bun='<circle cx="198" cy="104" r="22" fill="#2b1a12"/>';
+ else if(hair.bun==="crown") bun='<circle cx="150" cy="72" r="26" fill="#2b1a12"/><path d="M118 84 q32 -34 64 0 l-8 12 q-24 -22 -48 0 Z" fill="'+acc+'"/><circle cx="150" cy="52" r="7" fill="'+acc+'"/>';
+ else if(hair.bun==="braid") bun='<path d="M112 104 q38 -30 76 0 l0 14 q-38 -24 -76 0 Z" fill="#2b1a12"/>';
+ else bun='<circle cx="150" cy="92" r="20" fill="#2b1a12"/>';
+ var orn="";
+ var ox = hair.bun==="side"?198:(hair.bun==="double"?108:172), oy = hair.bun==="side"?92:(hair.bun==="double"?80:66);
+ if(hair.orn==="flower"){
+  orn='<g><circle cx="'+ox+'" cy="'+oy+'" r="9" fill="'+acc+'"/><circle cx="'+(ox-9)+'" cy="'+(oy+6)+'" r="7" fill="'+acc+'" opacity=".85"/><circle cx="'+(ox+9)+'" cy="'+(oy+6)+'" r="7" fill="'+acc+'" opacity=".85"/><circle cx="'+ox+'" cy="'+(oy+3)+'" r="3.4" fill="#fff3d6"/></g>';
+ }else if(hair.orn==="butterfly"){
+  orn='<g><ellipse cx="'+(ox-9)+'" cy="'+oy+'" rx="11" ry="7" fill="'+acc+'" transform="rotate(-28 '+(ox-9)+' '+oy+')"/><ellipse cx="'+(ox+9)+'" cy="'+oy+'" rx="11" ry="7" fill="'+acc+'" transform="rotate(28 '+(ox+9)+' '+oy+')"/><rect x="'+(ox-2)+'" y="'+(oy-8)+'" width="4" height="17" rx="2" fill="#3a2418"/><path d="M'+ox+' '+(oy-8)+' q-6 -9 -12 -11 M'+ox+' '+(oy-8)+' q6 -9 12 -11" stroke="#3a2418" stroke-width="2" fill="none"/></g>';
+ }else if(hair.orn==="pearl"){
+  orn='<g fill="'+acc+'" stroke="#cbbfa8"><circle cx="118" cy="88" r="4.4"/><circle cx="112" cy="112" r="4.4"/><circle cx="110" cy="138" r="4.4"/><circle cx="112" cy="164" r="4.4"/><circle cx="182" cy="88" r="4.4"/><circle cx="188" cy="112" r="4.4"/><circle cx="190" cy="138" r="4.4"/><circle cx="188" cy="164" r="4.4"/></g><circle cx="150" cy="66" r="6" fill="'+acc+'" stroke="#cbbfa8"/>';
+ }else{
+  orn='<g><line x1="'+(ox-16)+'" y1="'+(oy+8)+'" x2="'+(ox+18)+'" y2="'+(oy-10)+'" stroke="'+acc+'" stroke-width="4" stroke-linecap="round"/><circle cx="'+(ox+20)+'" cy="'+(oy-11)+'" r="6" fill="'+acc+'"/><path d="M'+(ox+20)+' '+(oy-4)+' q2 16 -3 30" stroke="'+acc+'" stroke-width="2.6" fill="none"/><circle cx="'+(ox+16)+'" cy="'+(oy+28)+'" r="3.6" fill="'+acc+'"/></g>';
+ }
+ return '<svg viewBox="0 0 300 380" role="img" aria-label="'+hair.name+'配'+outfit.name+'的试穿效果">'
+ +'<defs><linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9ecd2"/><stop offset="1" stop-color="#ecd9b4"/></linearGradient>'
+ +'<clipPath id="robe"><path d="M62 380 C72 292 92 238 124 214 L176 214 C208 238 228 292 238 380 Z"/></clipPath></defs>'
+ +'<rect width="300" height="380" fill="url(#pbg)"/>'
+ +'<circle cx="150" cy="150" r="112" fill="none" stroke="#d9b26a" stroke-width="3"/>'
+ +'<circle cx="150" cy="150" r="100" fill="#fff8ea" opacity=".65"/>'
+ +'<g stroke="#8a5a44" stroke-width="2.4" fill="none" opacity=".8"><path d="M28 66 q36 8 58 34"/><path d="M272 52 q-30 14 -44 40"/></g>'
+ +'<g fill="#e8a7b8"><circle cx="52" cy="80" r="6"/><circle cx="74" cy="94" r="5"/><circle cx="40" cy="66" r="4.6"/><circle cx="248" cy="68" r="6"/><circle cx="232" cy="86" r="4.6"/></g>'
+ +backHair
+ // 衣裳
+ +'<path d="M62 380 C72 292 92 238 124 214 L176 214 C208 238 228 292 238 380 Z" fill="'+main+'"/>'
+ +'<g clip-path="url(#robe)">'+pat+'</g>'
+ +'<path d="M62 380 C72 292 92 238 124 214 L138 214 C112 244 98 300 92 380 Z" fill="#000" opacity=".08"/>'
+ +'<path d="M238 380 C228 292 208 238 176 214 L162 214 C188 244 202 300 208 380 Z" fill="#fff" opacity=".10"/>'
+ // 交领
+ +'<path d="M122 212 L150 282 L178 212 L164 204 L150 246 L136 204 Z" fill="'+inner+'"/>'
+ +'<path d="M122 212 L150 282 L158 268 L134 208 Z" fill="'+trim+'"/>'
+ +'<path d="M178 212 L150 282 L142 268 L166 208 Z" fill="'+trim+'" opacity=".75"/>'
+ // 腰带
+ +'<rect x="88" y="302" width="124" height="15" rx="7" fill="'+trim+'"/>'
+ +'<circle cx="150" cy="309" r="8" fill="'+trim+'" stroke="#fff8ea" stroke-width="2.4"/>'
+ +'<path d="M150 317 q-4 22 -12 34 M150 317 q4 22 12 34" stroke="'+trim+'" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ // 脖子与脸
+ +'<rect x="137" y="182" width="26" height="34" rx="9" fill="#f3d3b8"/>'
+ +'<ellipse cx="150" cy="146" rx="43" ry="53" fill="#f9e7d3"/>'
+ +'<ellipse cx="107" cy="150" rx="7" ry="11" fill="#f9e7d3"/><ellipse cx="193" cy="150" rx="7" ry="11" fill="#f9e7d3"/>'
+ +'<circle cx="107" cy="164" r="3.6" fill="'+acc+'"/><circle cx="193" cy="164" r="3.6" fill="'+acc+'"/>'
+ // 发顶
+ +'<path d="M106 142 C102 96 124 76 150 76 C176 76 198 96 194 142 C186 112 172 100 150 100 C128 100 114 112 106 142 Z" fill="#2b1a12"/>'
+ +bun+orn
+ // 五官
+ +'<path d="M120 140 q11 -7 22 -1 M158 139 q11 -6 22 1" stroke="#4a2e1e" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<path d="M120 152 q11 -8 22 0 M158 152 q11 -8 22 0" stroke="#2b1a12" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="131" cy="153" rx="3.4" ry="4.6" fill="#2b1a12"/><ellipse cx="169" cy="153" rx="3.4" ry="4.6" fill="#2b1a12"/>'
+ +'<circle cx="132.4" cy="151.4" r="1.3" fill="#fff"/><circle cx="170.4" cy="151.4" r="1.3" fill="#fff"/>'
+ +'<path d="M150 158 q-3 10 2 14" stroke="#d8a583" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+ +'<path d="M138 184 q12 8 24 0 q-12 12 -24 0" fill="#b04a4a"/>'
+ +'<ellipse cx="120" cy="172" rx="10" ry="6" fill="#f2b8a0" opacity=".65"/><ellipse cx="180" cy="172" rx="10" ry="6" fill="#f2b8a0" opacity=".65"/>'
+ +'<circle cx="150" cy="122" r="3" fill="#b03a3a"/>'
+ +'</svg>';
+}
+
+/* ============ UI 工具 ============ */
+function $(id){return document.getElementById(id)}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+var CN_NUM=["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","二十一","二十二","二十三","二十四","二十五","二十六","二十七","二十八","二十九","三十"];
+var STAT_META=[
+ {k:"silver",ic:"🪙",nm:"银两",max:2000},
+ {k:"fame",ic:"🌸",nm:"名气",max:100,eff:function(st){return effFame(st)}},
+ {k:"talent",ic:"🎼",nm:"才艺",max:100},
+ {k:"beauty",ic:"🪞",nm:"容貌",max:100,eff:function(st){return effBeauty(st)}},
+ {k:"social",ic:"💌",nm:"人缘",max:100},
+ {k:"freedom",ic:"🕊️",nm:"自由",max:100}
+];
+function showScreen(id){
+ ["start","story","dress","ending","gallery"].forEach(function(s){
+  $("scr-"+s).classList.toggle("on",s===id);
+ });
+ document.querySelectorAll("nav.bottom button").forEach(function(b){
+  b.classList.toggle("on",b.getAttribute("data-nav")===id);
+ });
+ window.scrollTo(0,0);
+}
+function renderTop(){
+ if(!state){$("topStats").style.display="none";$("bottomNav").style.display="none";return}
+ $("topStats").style.display="flex";$("bottomNav").style.display="block";
+ $("tDay").textContent=Math.min(state.day,30);
+ $("tSilver").textContent=state.silver;
+ $("tFame").textContent=effFame(state);
+}
+function renderStats(){
+ $("statsGrid").innerHTML=STAT_META.map(function(m){
+  var v=m.eff?m.eff(state):state[m.k];
+  var pct=Math.max(0,Math.min(100,Math.round(v/m.max*100)));
+  return '<div class="stat"><div class="ic">'+m.ic+'</div><div class="nm">'+m.nm+'</div><div class="vl">'+v+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+ }).join("");
+ $("goalNow").textContent=state.silver;
+ $("goalBar").style.width=Math.min(100,Math.round(state.silver/GOAL*100))+"%";
+ var dots="";
+ for(var i=1;i<=30;i++){
+  dots+='<i class="'+(i<state.day||state.finished?"done":(i===state.day?"now":""))+'"></i>';
+ }
+ $("dots").innerHTML=dots;
+}
+
+/* ============ 剧情 ============ */
+function renderDay(){
+ renderTop();renderStats();
+ var d=DAYS[state.day-1];
+ if(!d){finishGame();return}
+ $("dayLabel").textContent="第"+CN_NUM[state.day-1]+"天";
+ $("dayTitle").textContent=d.t;
+ $("dayScene").textContent="📍 "+d.s;
+ $("storyText").textContent=d.x.replace(/清晏/g,state.name);
+ var box=$("choices"),rb=$("resultBox");
+ if(state.phase==="result"&&lastResult){
+  box.innerHTML="";
+  rb.innerHTML='<div class="result">'+lastResult.text+'<div class="chips">'+lastResult.chips+'</div></div>'
+   +'<button class="btn btn-red btn-block" id="btnNext">'+(state.day>=30?"迎来结局 🏮":"进入第"+CN_NUM[state.day]+"天 →")+'</button>';
+  $("btnNext").onclick=nextDay;
+ }else{
+  rb.innerHTML="";
+  box.innerHTML=d.o.map(function(op,i){
+   return '<button class="choice" data-i="'+i+'"><span class="k">'+["甲","乙","丙"][i]+'</span><span><span class="ct">'+op.t+'</span><span class="ch">'+op.h+'</span></span></button>';
+  }).join("");
+  box.querySelectorAll(".choice").forEach(function(btn){
+   btn.onclick=function(){choose(parseInt(btn.getAttribute("data-i"),10))};
+  });
+ }
+}
+var FX_NAMES={silver:"银两",fame:"名气",talent:"才艺",beauty:"容貌",social:"人缘",freedom:"自由"};
+function choose(i){
+ var d=DAYS[state.day-1],op=d.o[i];
+ var chips=[];
+ Object.keys(op.fx||{}).forEach(function(k){
+  var v=op.fx[k];
+  if(v>0&&k!=="silver")v=Math.max(1,Math.round(v*0.6));
+  state[k]+=v;
+  chips.push('<span class="chip '+(v>=0?"up":"down")+'">'+FX_NAMES[k]+" "+(v>=0?"+":"")+v+'</span>');
+ });
+ if(op.tip){
+  var tip=Math.round((effBeauty(state)+effFame(state))/4);
+  if(tip>0){state.silver+=tip;chips.push('<span class="chip info">🪙 客人打赏 +'+tip+' 两（容貌名气加成）</span>')}
+ }
+ if(op.f)state.flags[op.f]=true;
+ clampStats(state);
+ state.phase="result";
+ lastResult={text:op.r,chips:chips.join("")};
+ save();renderDay();
+}
+function nextDay(){
+ if(state.day>=30){finishGame();return}
+ state.day+=1;state.phase="choose";lastResult=null;
+ save();renderDay();
+}
+function finishGame(){
+ state.finished=true;
+ state.endingId=decideEnding(state);
+ unlockEnding(state.endingId);
+ save();renderTop();renderEnding();showScreen("ending");
+}
+function endingById(id){return ENDINGS.filter(function(e){return e.id===id})[0]||ENDINGS[ENDINGS.length-1]}
+function renderEnding(){
+ var e=endingById(state.endingId);
+ $("endTitle").textContent=e.name;
+ $("endSub").textContent=state.name+" · 三十天 · "+e.tag+"（已解锁 "+unlockedEndings().length+" / 12）";
+ $("endPortrait").innerHTML=portraitSVG(hairById(state.wearHair),outfitById(state.wearOutfit));
+ $("endText").textContent=e.desc;
+ $("endChips").innerHTML=STAT_META.map(function(m){
+  var v=m.eff?m.eff(state):state[m.k];
+  return '<span class="chip info">'+m.ic+" "+m.nm+" "+v+'</span>';
+ }).join("");
+}
+
+/* ============ 换装试穿 ============ */
+function curTryHair(){return hairById(tryHair||state.wearHair)}
+function curTryOutfit(){return outfitById(tryOutfit||state.wearOutfit)}
+function tryCost(){
+ var c=0;
+ if(state.ownedHair.indexOf(curTryHair().id)<0)c+=curTryHair().price;
+ if(state.ownedOutfit.indexOf(curTryOutfit().id)<0)c+=curTryOutfit().price;
+ return c;
+}
+function isTrying(){return (tryHair&&tryHair!==state.wearHair)||(tryOutfit&&tryOutfit!==state.wearOutfit)}
+function renderDress(){
+ renderTop();
+ $("duSilver").textContent=state.silver;
+ var h=curTryHair(),o=curTryOutfit(),cost=tryCost(),trying=isTrying();
+ $("portrait").innerHTML=portraitSVG(h,o);
+ $("comboName").textContent=h.name+" × "+o.name;
+ $("comboBonus").innerHTML="装扮加成：容貌 +"+(h.beauty+o.beauty)+" · 名气 +"+(h.fame+o.fame)
+  +"<br>当前容貌 "+effBeauty(state)+" · 名气 "+effFame(state)+"（穿得好，打赏更丰厚）";
+ $("previewTitle").textContent=trying?"组合试穿预览":"当前装扮";
+ $("previewSub").textContent=trying?"组合试穿 · 尚未扣款，确认后统一结算":"点下方卡片即可试穿，发型与衣裳可同时预览";
+ var buy=$("btnBuyWear"),cancel=$("btnCancelTry");
+ if(!trying){
+  buy.textContent="已穿戴这一身";buy.disabled=true;
+  cancel.textContent="取消试穿";cancel.disabled=true;
+  $("duHint").textContent="试穿免费：点任意发型或衣裳卡片，先看上身效果，满意再买。";
+ }else if(cost===0){
+  buy.textContent="换上这一身（已拥有）";buy.disabled=false;
+  cancel.textContent="取消试穿";cancel.disabled=false;
+  $("duHint").textContent="这两件你都已拥有，换装不花银子。";
+ }else{
+  buy.textContent="统一买下并穿戴（"+cost+" 两）";
+  buy.disabled=state.silver<cost;
+  cancel.textContent="取消试穿";cancel.disabled=false;
+  $("duHint").textContent=state.silver<cost
+   ?"银两不足：还差 "+(cost-state.silver)+" 两。去剧情里多挣些打赏再来吧。"
+   :"确认后扣除 "+cost+" 两，发型与衣裳一起买下穿戴；取消试穿不扣任何银子。";
+ }
+ function itemHTML(it,kind,owned,wearing,tryingThis,swatch){
+  var priceTag=owned?'<span class="price own">已拥有</span>':'<span class="price">'+it.price+' 两</span>';
+  var st=wearing?"穿戴中":(tryingThis?"组合试穿中":"点击试穿");
+  var cls="item"+(tryingThis&&!wearing?" trying":"")+(wearing?" wearing":"");
+  return '<button class="'+cls+'" data-kind="'+kind+'" data-id="'+it.id+'">'
+   +'<span class="r1"><b><span class="swatch" style="background:'+swatch+'"></span>'+it.name+'</b>'+priceTag+'</span>'
+   +'<span class="desc" style="display:block">'+it.desc+'</span>'
+   +'<span class="bonus" style="display:block">容貌 +'+it.beauty+' · 名气 +'+it.fame+'</span>'
+   +'<span class="state" style="display:block">'+st+'</span></button>';
+ }
+ $("hairItems").innerHTML=HAIRS.map(function(it){
+  return itemHTML(it,"hair",state.ownedHair.indexOf(it.id)>=0,state.wearHair===it.id,h.id===it.id,it.acc);
+ }).join("");
+ $("outfitItems").innerHTML=OUTFITS.map(function(it){
+  return itemHTML(it,"outfit",state.ownedOutfit.indexOf(it.id)>=0,state.wearOutfit===it.id,o.id===it.id,it.main);
+ }).join("");
+ document.querySelectorAll(".item").forEach(function(el){
+  el.onclick=function(){
+   var kind=el.getAttribute("data-kind"),id=el.getAttribute("data-id");
+   if(kind==="hair")tryHair=id;else tryOutfit=id;
+   renderDress();
+   if(window.innerWidth<900){
+    var pc=document.querySelector(".preview-card");
+    window.scrollTo(0,Math.max(0,pc.getBoundingClientRect().top+window.pageYOffset-138));
+   }
+  };
+ });
+}
+$("btnBuyWear").onclick=function(){
+ if(!state||!isTrying())return;
+ var cost=tryCost();
+ if(state.silver<cost){toast("银两不足，还差 "+(cost-state.silver)+" 两");return}
+ state.silver-=cost;
+ var h=curTryHair(),o=curTryOutfit();
+ if(state.ownedHair.indexOf(h.id)<0)state.ownedHair.push(h.id);
+ if(state.ownedOutfit.indexOf(o.id)<0)state.ownedOutfit.push(o.id);
+ state.wearHair=h.id;state.wearOutfit=o.id;
+ tryHair=null;tryOutfit=null;
+ save();renderDress();
+ toast(cost>0?("已买下并穿戴，花费 "+cost+" 两 ✨"):"已换上这一身 ✨");
+};
+$("btnCancelTry").onclick=function(){
+ tryHair=null;tryOutfit=null;renderDress();toast("已取消试穿，未扣银子");
+};
+
+/* ============ 图鉴 ============ */
+function renderGallery(){
+ var un=unlockedEndings();
+ $("galleryCount").textContent="已解锁 "+un.length+" / 12";
+ $("galleryGrid").innerHTML=ENDINGS.map(function(e){
+  var got=un.indexOf(e.id)>=0;
+  return '<div class="g-item '+(got?"unlocked":"locked")+'"><div class="tag">'+(got?"🏮 "+e.tag:"🔒 未解锁")+'</div>'
+   +'<b>'+(got?e.name:"？？？")+'</b>'
+   +'<div class="g-desc">'+(got?e.desc:"线索："+e.hint)+'</div></div>';
+ }).join("");
+}
+
+/* ============ 开始 / 导航 ============ */
+function renderOrigins(){
+ $("origins").innerHTML=ORIGINS.map(function(o){
+  return '<button class="origin'+(o.id===selOrigin?" sel":"")+'" data-id="'+o.id+'"><b>'+o.name+'</b><span>'+o.desc+'</span></button>';
+ }).join("");
+ document.querySelectorAll(".origin").forEach(function(el){
+  el.onclick=function(){selOrigin=el.getAttribute("data-id");renderOrigins()};
+ });
+}
+function refreshStart(){
+ var sv=loadSave();
+ var btn=$("btnContinue");
+ if(sv&&!sv.finished){
+  btn.style.display="inline-flex";
+  btn.textContent="继续故事（第 "+sv.day+" 天 · "+sv.name+"）";
+  $("saveHint").textContent="有未完的故事："+sv.name+"，第 "+sv.day+" 天，银两 "+sv.silver+" 两。点「推门入楼」将重新开始。";
+ }else if(sv&&sv.finished){
+  btn.style.display="inline-flex";
+  btn.textContent="查看上次结局（"+endingById(sv.endingId).name+"）";
+  $("saveHint").textContent="上一局已达成结局「"+endingById(sv.endingId).name+"」，图鉴已解锁 "+unlockedEndings().length+" / 12。";
+ }else{
+  btn.style.display="none";$("saveHint").textContent="";
+ }
+}
+$("btnStart").onclick=function(){
+ var name=($("nameInput").value||"").trim()||"沈清晏";
+ state=freshState(name,selOrigin);
+ tryHair=null;tryOutfit=null;lastResult=null;
+ save();renderDay();showScreen("story");
+ toast(name+"，欢迎来到栖凤楼 🏮");
+};
+$("btnContinue").onclick=function(){
+ var sv=loadSave();if(!sv)return;
+ state=sv;tryHair=null;tryOutfit=null;
+ if(state.finished){renderTop();renderEnding();showScreen("ending")}
+ else{
+  if(state.phase==="result"){state.phase="choose";save()}
+  renderDay();showScreen("story");
+ }
+};
+$("btnAgain").onclick=function(){refreshStart();showScreen("start")};
+$("btnReset").onclick=function(){
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+ state=null;tryHair=null;tryOutfit=null;lastResult=null;
+ renderTop();refreshStart();showScreen("start");
+ toast("进度已抹去，重新入楼");
+};
+$("btnCopyEnd").onclick=function(){
+ var e=endingById(state.endingId);
+ var text="🏮 青楼模拟器 · 栖凤楼\n"+state.name+" 的三十天，结局：【"+e.name+"】\n"+e.desc
+  +"\n银两 "+state.silver+" · 名气 "+effFame(state)+" · 才艺 "+state.talent+" · 容貌 "+effBeauty(state)+" · 人缘 "+state.social+" · 自由 "+state.freedom
+  +"\n结局图鉴 "+unlockedEndings().length+"/12，你能走出哪一种人生？";
+ function done(){toast("结局已复制，去分享吧 📋")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(done,function(){fallback()});
+ }else fallback();
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");done()}catch(err){toast("复制失败，长按文字手动复制")}
+  document.body.removeChild(ta);
+ }
+};
+document.querySelectorAll("nav.bottom button").forEach(function(b){
+ b.onclick=function(){
+  var nav=b.getAttribute("data-nav");
+  if(!state&&nav!=="start"){toast("先推门入楼，故事才能开始");return}
+  if(nav==="story"){if(state.finished){renderEnding();showScreen("ending")}else{renderDay();showScreen("story")}}
+  else if(nav==="dress"){renderDress();showScreen("dress")}
+  else if(nav==="gallery"){renderGallery();showScreen("gallery")}
+  else{refreshStart();showScreen("start")}
+ };
+});
+
+/* 初始化 */
+renderOrigins();refreshStart();renderTop();
+var existing=loadSave();
+if(existing&&!existing.finished){
+ state=existing;
+ if(state.phase==="result"){state.phase="choose";save()}
+ renderDay();showScreen("story");
+}
+</script>
+</body>
+</html>
